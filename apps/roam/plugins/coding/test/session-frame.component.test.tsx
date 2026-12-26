@@ -12,9 +12,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { SessionPresence } from "@earendil-works/pi-roam/v1/sessions";
-import { DESKTOP } from "@earendil-works/pi-roam/v1/testing";
+import { DESKTOP, PHONE } from "@earendil-works/pi-roam/v1/testing";
 import { waitFor } from "@testing-library/dom";
 import { at, codingPage, written } from "../../../test/coding-page.tsx";
+import { asAgent } from "../../../test/component-world.node.ts";
 import codingFrameProbe from "../../../test/plugins/coding-frame-probe/web.tsx";
 import codingParts from "../../../test/plugins/coding-parts/web.tsx";
 import codingPartsSecond from "../../../test/plugins/coding-parts-second/web.tsx";
@@ -45,7 +46,12 @@ describe("the session frame", () => {
 		);
 		for (const header of ["[data-coding-session-header]", "[data-test-header]"])
 			assert.ok(document.querySelector(header) === null, `no ${header}`);
-		const chip = await present("[data-coding-here]");
+		const activity = await present(`[data-test-activity='${deployFix}']`);
+		assert.ok(activity.getAttribute("data-test-main"));
+		await page.user.click(activity);
+		const chip = await present(`[data-test-anchor='${deployFix}'] [data-coding-here]`);
+		const composer = await present("[data-coding-session] [data-composer]");
+		assert.ok(activity.getBoundingClientRect().bottom <= composer.getBoundingClientRect().top);
 		assert.ok(chip.hasAttribute("data-coding-here-share"), "alone: the share stand-in");
 		assert.equal(chip.getAttribute("aria-label"), "Invite people to this session");
 		assert.equal(chip.textContent, "");
@@ -84,6 +90,35 @@ describe("the session frame", () => {
 		await present("[data-coding-session] [data-composer]");
 		await present("[data-coding-session] [data-composer-state]");
 		assert.ok(document.querySelector("[data-coding-session-header] [data-providers-picker]") === null, "no chip");
+		assert.deepEqual(page.errors, []);
+	});
+
+	it("keeps a plugin activity chip and the subagent summary usable together above the composer (phone)", async () => {
+		const { page, deployFix } = await codingPage(
+			{
+				viewport: PHONE,
+				builtIns: ["subagents"],
+				facets: [{ name: "coding-parts", facet: codingParts }],
+				conversations: true,
+			},
+			({ pi, p3, deployFix }) => ({ address: at([pi, p3, deployFix]) }),
+		);
+		const activity = await present("[data-test-activity]");
+		const writes = await written(page, deployFix);
+		const conversation = await writes.branch({}, context);
+		await asAgent(deployFix, "addAgent", { conversation, name: "a reviewer with a very long name" });
+		const summary = await present("[data-subagents-summary]");
+		const composer = await present("[data-coding-session] [data-composer]");
+		const chip = activity.getBoundingClientRect();
+		const bar = summary.getBoundingClientRect();
+		assert.ok(bar.right <= chip.left || bar.bottom <= chip.top);
+		assert.ok(chip.right <= window.innerWidth && chip.bottom <= composer.getBoundingClientRect().top);
+		await page.user.click(activity);
+		const anchor = await present("[data-test-anchor]");
+		assert.ok(anchor.contains(summary));
+		await page.user.click(summary);
+		const tray = await present("[data-subagents-list]");
+		await waitFor(() => assert.ok(tray.clientWidth >= anchor.clientWidth - 4));
 		assert.deepEqual(page.errors, []);
 	});
 

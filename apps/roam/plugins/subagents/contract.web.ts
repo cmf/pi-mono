@@ -6,6 +6,8 @@ import type { SessionId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { namedContext, plugin } from "@earendil-works/pi-roam/v1/web";
 
+import type { RefObject } from "react";
+
 /** The plugin's names on the page: its component tokens. */
 const subagentsWeb = plugin("pi.subagents");
 
@@ -15,7 +17,11 @@ const subagentsWeb = plugin("pi.subagents");
  * ones behind a fold). A row opens the subagent's tab through the host's `useOpenConversation`. Nothing while there
  * are none, or in a host with no opener.
  */
-export const SubagentsBar = subagentsWeb.component<{ readonly session: SessionId }>("bar");
+export const SubagentsBar = subagentsWeb.component<{
+	readonly session: SessionId;
+	/** A shared dock line when other chips stand beside this one. */
+	readonly anchor?: RefObject<HTMLDivElement | null>;
+}>("bar");
 
 /**
  * A subagent's tab in a session's area, a side entry of `SessionParts` at its conversation (`~side/pi.subagents.pane/

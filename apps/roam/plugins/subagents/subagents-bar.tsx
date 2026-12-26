@@ -17,14 +17,20 @@ import type { SubagentRow } from "@earendil-works/pi-roam/v1/sessions";
 import { Popover, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type OpenConversation, useOpenConversation, WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgentList } from "./agent-list.tsx";
 import { type Group, groupOf } from "./agents.ts";
 import { messages } from "./messages.ts";
 import styles from "./subagents.module.css";
 
 /** The summary and its list for `session` (see the file's head). */
-export function SubagentsBarView({ session }: { readonly session: SessionId }) {
+export function SubagentsBarView({
+	session,
+	anchor,
+}: {
+	readonly session: SessionId;
+	readonly anchor?: RefObject<HTMLDivElement | null>;
+}) {
 	const hold = useSessionAgent(session, BAR_READ);
 	const open = useOpenConversation();
 	// Nothing while A loads, is refused or failed (a quiet line: the session's header says why), with no subagent left
@@ -32,7 +38,7 @@ export function SubagentsBarView({ session }: { readonly session: SessionId }) {
 	if (hold.kind !== "ready" || open === undefined) return null;
 	const { subagents } = hold.held.data;
 	if (subagents.rows.length === 0) return null;
-	return <Bar open={open} rows={subagents.rows} session={session} />;
+	return <Bar anchor={anchor} open={open} rows={subagents.rows} session={session} />;
 }
 
 /** What the summary reads of A: its subagents not archived. */
@@ -40,11 +46,13 @@ const BAR_READ = ["subagents"] as const;
 
 /** The summary of a session with subagents `rows` (not archived), and its list while open; `open` opens a tab. */
 function Bar({
+	anchor,
 	session,
 	rows,
 	open,
 }: {
 	readonly session: SessionId;
+	readonly anchor: RefObject<HTMLDivElement | null> | undefined;
 	readonly rows: readonly SubagentRow[];
 	readonly open: OpenConversation;
 }) {
@@ -84,7 +92,7 @@ function Bar({
 					from the chip as the chip is from the composer (`trayPlace`). */}
 					<Popover.Positioner
 						align="start"
-						anchor={line}
+						anchor={anchor ?? line}
 						className={styles.trayPlace}
 						collisionAvoidance={{ side: "none" }}
 						side="top"

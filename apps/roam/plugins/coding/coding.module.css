@@ -1163,8 +1163,8 @@
 	min-inline-size: 0;
 }
 
-.dockLine:not(:has([data-coding-here], [data-subagents-bar])),
-.dockStart:not(:has([data-subagents-bar])) {
+.dockLine:not(:has([data-coding-here], .dockStart > *)),
+.dockStart:empty {
 	display: none;
 }
 
@@ -1177,7 +1177,7 @@
 	padding-block-start: 0;
 }
 
-.dockLine:has([data-coding-here], [data-subagents-bar]) {
+.dockLine:has([data-coding-here], .dockStart > *) {
 	position: absolute;
 	/* 8px above the composer, as the dock's own gap. */
 	inset-block-end: calc(100% + var(--semantic-dimension-space-gap-small));
@@ -1205,7 +1205,7 @@
 	pointer-events: none;
 }
 
-.conversation:has(.dockLine :is([data-coding-here], [data-subagents-bar])) {
+.conversation:has(.dockLine :is([data-coding-here], .dockStart > *)) {
 	--transcript-dock-overlap: calc(
 		var(--semantic-dimension-size-small) +
 		2 *
@@ -1220,8 +1220,31 @@
 	margin-inline-end: var(--transcript-composer-hang-inset, 0px);
 }
 
+/* Extra chips can wrap at any width. Let the dock reserve their actual height rather than
+ * covering the last message with a second row. No change when all contributions render null. */
+.dockLine:has(.dockStart > :not([data-subagents-bar])) {
+	position: relative;
+	inset-block-end: auto;
+}
+
+.conversation:has(.dockStart > :not([data-subagents-bar])) {
+	--transcript-dock-overlap: 0px;
+}
+
+.dockStart:has(> :not([data-subagents-bar])) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin-inline-start: calc(-1 * var(--transcript-composer-hang-inset, 0px));
+}
+
+.dockStart:has(> :not([data-subagents-bar])) > [data-subagents-bar] {
+	margin-inline: 0;
+}
+
 /* A long name alone must not push the summary onto a separate line on a phone. */
-.dockStart:has([data-subagents-bar]) + .here:has(.herePart) {
+.dockStart:not(:empty) + .here:has(.herePart) {
 	max-inline-size: min(100%, max(50%, var(--dock-control-room)));
 }
 

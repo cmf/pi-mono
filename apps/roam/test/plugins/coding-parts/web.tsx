@@ -4,7 +4,12 @@
 
 import { defineFacet, epochPlus, NO_TIME } from "@earendil-works/pi-roam/v1";
 import { Components, componentOf } from "@earendil-works/pi-roam/v1/web";
-import { SessionParts, Transcript, type TranscriptProps } from "@earendil-works/pi-roam/v1/web/transcript";
+import {
+	activityPart,
+	SessionParts,
+	Transcript,
+	type TranscriptProps,
+} from "@earendil-works/pi-roam/v1/web/transcript";
 
 /** A transcript that reports `data-at`'s time as shown when its button is pressed. */
 function TestTranscript({ session, onShown }: TranscriptProps) {
@@ -25,6 +30,19 @@ function TestTranscript({ session, onShown }: TranscriptProps) {
 export default defineFacet((_host, self) => {
 	self.contribute(Components, [componentOf(Transcript, TestTranscript, { replaces: true })]);
 	self.contribute(SessionParts, [
+		activityPart({
+			part: "test.activity",
+			component: ({ session, conversation, anchor }) => (
+				<button
+					data-test-activity={session}
+					data-test-main={conversation}
+					type="button"
+					onClick={() => anchor.current?.setAttribute("data-test-anchor", session)}
+				>
+					Activity
+				</button>
+			),
+		}),
 		{ slot: "header", part: "test.header", component: () => <span data-test-header="first" /> },
 	]);
 });

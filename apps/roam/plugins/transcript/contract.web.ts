@@ -724,10 +724,21 @@ export function toolCard(self: FacetSelf, tool: string, card: ToolCard): void {
 }
 
 /**
- * What a header item of `SessionParts` gets: the session it shows in, and the conversation the view is bound to (the
+ * What a header or activity item of `SessionParts` gets: the session it shows in, and the conversation the view is bound to (the
  * main one, or a subagent's: what the item acts on, such as the folder it works in).
  */
 export type SessionPartProps = { readonly session: SessionId; readonly conversation: ConversationKey };
+
+/** A compact activity indicator above the main composer. Return null when there is nothing to show. */
+type ActivityEntry = {
+	readonly part: string;
+	readonly component: ComponentType<SessionPartProps & { readonly anchor: RefObject<HTMLDivElement | null> }>;
+};
+
+/** An activity chip for `SessionParts`. Use `anchor` to position a popover over the full dock line. */
+export function activityPart(entry: ActivityEntry): SessionPart {
+	return { ...entry, slot: "activity" };
+}
 
 /**
  * What a side entry's component gets: the session, the conversation the view is bound to (the main one, or a
@@ -751,7 +762,7 @@ type SideHostProps = {
 };
 
 /**
- * One part a plugin adds to a session view, by its preferred placement: an item in its header, or an entry of its side
+ * One part a plugin adds to a session view, by its preferred placement: a header item, an activity chip, or an entry of its side
  * area (`title` and `Icon` name it in the area's "+" menu and on its tab). `part` is a name the plugin makes, unique
  * across plugins: a side entry's is its token's, which the address carries. A side entry is made by `sidePart`: its
  * `component` parses the piece with the entry's own shape and hands the entry the route, `pieceOf` formats a value of
@@ -760,6 +771,7 @@ type SideHostProps = {
  * titled by `tabTitle` where that names it, and `keepMounted` whether a pane grid keeps it mounted while hidden.
  */
 export type SessionPart =
+	| (ActivityEntry & { readonly slot: "activity" })
 	| { readonly slot: "header"; readonly part: string; readonly component: ComponentType<SessionPartProps> }
 	| {
 			readonly slot: "side";
@@ -947,7 +959,7 @@ export const StepsPane = transcriptWeb.sidePart<StepsSpot | undefined>("steps");
 /**
  * Every plugin's session parts, in plugin order (by plugin name); a `part` contributed twice keeps the first, the
  * second reported. Each app that shows a session picks from it as it decides: the coding app's session frame shows
- * every header item and every side entry as a view of the session's area, those `opens: "menu"` in its "+" menu.
+ * the activity chips above the composer, header items when placed and every side entry as a view of the session's area, those `opens: "menu"` in its "+" menu.
  */
 export const SessionParts = transcriptPlugin.registry<readonly SessionPart[], readonly SessionPart[]>("session-parts", {
 	version: 1,

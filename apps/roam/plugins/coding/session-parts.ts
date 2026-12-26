@@ -13,6 +13,7 @@ export type SidePart = Extract<SessionPart, { readonly slot: "side" }>;
 /** The frame's parts as the rule picks them from the registry's entries. */
 export type FrameParts = {
 	readonly header: readonly HeaderPart[];
+	readonly activity: readonly Extract<SessionPart, { readonly slot: "activity" }>[];
 	readonly side: readonly SidePart[];
 	/** The side entries the area's "+" menu offers (`opens: "menu"`). */
 	readonly menu: readonly SidePart[];
@@ -21,10 +22,14 @@ export type FrameParts = {
 /** The parts `entries` (the registry's value, in plugin order) give the frame. */
 export function frameParts(entries: readonly SessionPart[]): FrameParts {
 	const header: HeaderPart[] = [];
+	const activity: Extract<SessionPart, { readonly slot: "activity" }>[] = [];
 	const side: SidePart[] = [];
 	const menu: SidePart[] = [];
 	for (const entry of entries) {
 		switch (entry.slot) {
+			case "activity":
+				activity.push(entry);
+				break;
 			case "header":
 				header.push(entry);
 				break;
@@ -34,5 +39,5 @@ export function frameParts(entries: readonly SessionPart[]): FrameParts {
 				break;
 		}
 	}
-	return { header, side, menu };
+	return { header, activity, side, menu };
 }

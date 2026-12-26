@@ -236,6 +236,7 @@ const FrameBody = memo(function FrameBody({
 	);
 	const { onShown, error: markError } = useMarkRead(session);
 	const composer = useRef<SessionComposerHandle>(null);
+	const dock = useRef<HTMLDivElement>(null);
 	// The session as the things plugin's commands on a target take it (Copy link, Share…).
 	const target = useMemo<Target>(() => ({ kind: "workspace", workspace: session }), [session]);
 	const revealEntry = message?.conversation === main ? message?.entry : undefined;
@@ -285,11 +286,14 @@ const FrameBody = memo(function FrameBody({
 						session={session}
 					/>
 					<TranscriptDock>
-						{/* Keep the subagents' summary and Share above the composer, even for readers without Send. */}
+						{/* Keep activity and Share above the composer, even for readers without Send. */}
 						{loading ? null : (
-							<div className={styles.dockLine}>
+							<div className={styles.dockLine} ref={dock}>
 								<div className={styles.dockStart}>
-									<SubagentsBar session={session} />
+									<SubagentsBar anchor={dock} session={session} />
+									{parts.activity.map(({ part, component: Item }) => (
+										<Item anchor={dock} conversation={main} key={part} session={session} />
+									))}
 								</div>
 								<SessionElevated session={session} />
 								<SessionHere session={session} />
@@ -303,7 +307,7 @@ const FrameBody = memo(function FrameBody({
 				</div>
 			</AttachDrop>
 		),
-		[main, writes, loading, pickModel, quote, onShown, markError, revealEntry, session],
+		[main, writes, loading, pickModel, quote, onShown, markError, revealEntry, session, parts.activity],
 	);
 	return (
 		<OpenConversationProvider value={open}>

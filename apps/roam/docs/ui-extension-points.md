@@ -133,7 +133,7 @@ Rules: [page.md](page.md) "Phone and desktop" (panes); target-api §21 "The pane
 | `TranscriptEntryLink { session, conversation, entry, children }` | One provider serves the whole page. Replace Coding's default with `componentOf(TranscriptEntryLink, MyLink, { replaces: true })`. Return `children(href)` synchronously for every visible committed entry, using the IDs without fetching data. Callers check `useComponent(TranscriptEntryLink)` before offering actions that require links. | token |
 | `entryRenderer(self, Entry, Render)` (`EntryRenderers`) | how another plugin's entry kind draws in a transcript | registry |
 | `toolCard(self, tool, card)` (`ToolCards`) | a tool call's card | registry |
-| `SessionParts`: `{ slot: "header", part, component }`, `sidePart({ token, title, icon, component, … })` | an item of a session frame's header; a view of a session's area ("+" menu, `useSessionSide().open`) | registry |
+| `SessionParts`: `{ slot: "header", part, component }`, `activityPart({ part, component })`, `sidePart({ token, title, icon, component, … })` | an item of a session frame's header; a chip beside Subagents above the composer; a view of a session's area ("+" menu, `useSessionSide().open`) | registry |
 | `composerPart(self, part)` (`ComposerParts`) | the composer's parts by `slot`: `controls` (beside Send), `footer` (the row below the field), `below` (chips under the frame), `suggestions` (a trigger's list: mentions or text), `attach` (how files attach) | registry |
 | `useSessionSide()`, `useOpenConversation()` | the session's area around the caller (open a view); open a subagent's conversation | hook |
 | `SessionMark`, `SessionLocation`, `LocationPicker`, `FirstLogin`, … | a session's status mark; where it works; the folder picker | token |
@@ -146,6 +146,10 @@ Rules: [page.md](page.md) "Phone and desktop" (panes); target-api §21 "The pane
 composerPart(self, { slot: "controls", part: "acme.voice.dictate", component: Dictate });
 self.contribute(SessionParts, [{ slot: "header", part: "acme.deploy.status", component: DeployStatus }]);
 ```
+
+For a live summary above the composer, contribute `activityPart({ part: "acme.deploy.activity", component: DeployChip })`
+to `SessionParts`. The coding frame passes the session, main conversation and `anchor` (the dock line ref for a
+`Popover.Positioner`). Render one compact chip or `null` when idle. Readers without Send see this row too.
 
 Rules: target-api §18 ("Tool cards", the transcript's extension points, `SessionParts`), §9, §20; [sessions.md](sessions.md).
 
